@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+  <title>STUDY 보안 연결 테스트</title>
+</head>
+
+<body>
+
+  <h1>STUDY</h1>
+
+  <p id="status">Firebase 연결 준비 중...</p>
+
+  <button id="test" disabled>
+    보안 연결 테스트
+  </button>
+
+  <script type="module">
+
+    import { initializeApp }
+    from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+    import {
+      initializeAppCheck,
+      ReCaptchaEnterpriseProvider,
+      getToken
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js";
+
+    // 여기에 Firebase 구성 코드 입력
+    const firebaseConfig = {
+      apiKey: "AIzaSyCIUjdHQpcdbqzwLN4No2viZev0i3OLWPs",
+      authDomain: "study-5a47c.firebaseapp.com",
+      projectId: "study-5a47c",
+      storageBucket: "study-5a47c.firebasestorage.app",
+      messagingSenderId: "420004042110",
+      appId: "1:420004042110:web:df483d7aef44b1dd1dcf2f",
+      measurementId: "G-HLMR1LZDKS"
+    };
+    const status = document.getElementById("status");
+    const button = document.getElementById("test");
+
+    try {
+
+      const app = initializeApp(firebaseConfig);
+
+      const appCheck = initializeAppCheck(app, {
+        provider: new ReCaptchaEnterpriseProvider(
+          "6Lc3kkouAAAAAJSHprl_xzbL7rdBfdSd0jsQb81J"
+        ),
+        isTokenAutoRefreshEnabled: true
+      });
+
+      status.textContent = "Firebase 초기화 완료";
+      button.disabled = false;
+
+      button.onclick = async () => {
+
+        button.disabled = true;
+        status.textContent = "보안 인증 확인 중...";
+
+        try {
+
+          const result = await getToken(appCheck, false);
+
+          if (!result.token) {
+            throw new Error("인증 토큰 없음");
+          }
+
+          status.textContent =
+            "✅ Firebase App Check 인증 성공";
+
+        } catch (error) {
+
+          status.textContent =
+            "❌ 인증 실패: " + error.message;
+
+        } finally {
+
+          button.disabled = false;
+
+        }
+
+      };
+
+    } catch (error) {
+
+      status.textContent =
+        "초기화 실패: " + error.message;
+
+    }
+
+  </script>
+
+</body>
+</html>
